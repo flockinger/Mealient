@@ -50,7 +50,7 @@ class ModelMapperImpl @Inject constructor() : ModelMapper {
         instructionResponse: GetRecipeInstructionResponse,
         recipeId: String
     ) = RecipeInstructionEntity(
-        id = instructionResponse.id,
+        id = instructionResponse.id.ifBlank { UUID.randomUUID().toString() },
         recipeId = recipeId,
         text = instructionResponse.text,
         title = instructionResponse.title,
