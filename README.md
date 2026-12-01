@@ -1,15 +1,5 @@
 # Mealient
 
-## DEPRECATION
-
-Thank you for your interest in Mealient! This project is no longer maintained, so feel free to fork and develop it independently.
-
-## DISCLAIMER
-
-This project is developed independently from the core Mealie project. It is NOT associated with the
-core Mealie developers. Any issues must be reported to the Mealient repository, NOT the Mealie
-repository.
-
 ## What is this?
 
 An unofficial Android client for [Mealie](https://github.com/mealie-recipes/mealie/). It enables you
@@ -30,10 +20,7 @@ The list of shopping lists is also available, each shopping list can be viewed a
 
 ## How to install
 
-There are three ways:
-1. Install it with Google Play using the badge above.
-2. Install it with F-droid using the badge above.
-3. Download the latest apk from the releases page.
+Download the latest apk from the releases page.
 
 ## Contribution
 
