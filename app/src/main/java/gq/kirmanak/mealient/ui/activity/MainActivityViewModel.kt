@@ -3,7 +3,6 @@ package gq.kirmanak.mealient.ui.activity
 import android.app.Application
 import android.content.Intent
 import androidx.annotation.StringRes
-import androidx.core.content.FileProvider
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -12,7 +11,6 @@ import gq.kirmanak.mealient.data.auth.AuthRepo
 import gq.kirmanak.mealient.data.baseurl.ServerInfoRepo
 import gq.kirmanak.mealient.data.disclaimer.DisclaimerStorage
 import gq.kirmanak.mealient.logging.Logger
-import gq.kirmanak.mealient.logging.getLogFile
 import gq.kirmanak.mealient.ui.destinations.AuthenticationScreenDestination
 import gq.kirmanak.mealient.ui.destinations.BaseURLScreenDestination
 import gq.kirmanak.mealient.ui.destinations.DirectionDestination
@@ -82,21 +80,6 @@ internal class MainActivityViewModel @Inject constructor(
                 viewModelScope.launch { authRepo.logout() }
             }
 
-            is AppEvent.EmailLogs -> {
-                _appState.update {
-                    it.copy(dialogState = emailConfirmationDialog())
-                }
-            }
-
-            is AppEvent.EmailLogsConfirm -> {
-                _appState.update {
-                    it.copy(
-                        dialogState = null,
-                        intentToLaunch = logEmailIntent(),
-                    )
-                }
-            }
-
             is AppEvent.DismissDialog -> {
                 _appState.update { it.copy(dialogState = null) }
             }
@@ -107,37 +90,6 @@ internal class MainActivityViewModel @Inject constructor(
         }
     }
 
-    private fun logEmailIntent(): Intent? {
-        val logFileUri = try {
-            FileProvider.getUriForFile(
-                /* context = */ application,
-                /* authority = */ "${application.packageName}.provider",
-                /* file = */ application.getLogFile(),
-            )
-        } catch (e: IllegalArgumentException) {
-            logger.e(e) { "Failed to get log file URI" }
-            return null
-        }
-
-        if (logFileUri == null) {
-            logger.e { "logFileUri is null" }
-            return null
-        }
-
-        logger.v { "logFileUri = $logFileUri" }
-
-        val emailIntent = Intent(Intent.ACTION_SEND).apply {
-            val subject = application.getString(R.string.activity_main_email_logs_subject)
-            val to = arrayOf(EMAIL_FOR_LOGS)
-            type = "text/plain"
-            putExtra(Intent.EXTRA_EMAIL, to)
-            putExtra(Intent.EXTRA_STREAM, logFileUri)
-            putExtra(Intent.EXTRA_SUBJECT, subject)
-        }
-
-        return Intent.createChooser(emailIntent, null)
-    }
-
     private fun logoutConfirmationDialog() = DialogState(
         title = R.string.activity_main_logout_confirmation_title,
         message = R.string.activity_main_logout_confirmation_message,
@@ -146,17 +98,6 @@ internal class MainActivityViewModel @Inject constructor(
         onPositiveClick = AppEvent.LogoutConfirm,
     )
 
-    private fun emailConfirmationDialog() = DialogState(
-        title = R.string.activity_main_email_logs_confirmation_title,
-        message = R.string.activity_main_email_logs_confirmation_message,
-        positiveButton = R.string.activity_main_email_logs_confirmation_positive,
-        negativeButton = R.string.activity_main_email_logs_confirmation_negative,
-        onPositiveClick = AppEvent.EmailLogsConfirm,
-    )
-
-    companion object {
-        private const val EMAIL_FOR_LOGS = "mealient@gmail.com"
-    }
 }
 
 internal data class MealientAppState(
@@ -200,13 +141,9 @@ internal sealed interface AppEvent {
 
     data object Logout : AppEvent
 
-    data object EmailLogs : AppEvent
-
     data object DismissDialog : AppEvent
 
     data object LogoutConfirm : AppEvent
-
-    data object EmailLogsConfirm : AppEvent
 
     data object LaunchedIntent : AppEvent
 }

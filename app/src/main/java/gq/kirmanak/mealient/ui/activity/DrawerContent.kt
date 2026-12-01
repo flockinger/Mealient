@@ -3,7 +3,6 @@ package gq.kirmanak.mealient.ui.activity
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Logout
 import androidx.compose.material.icons.filled.ShoppingCart
@@ -101,11 +100,6 @@ internal fun createDrawerItems(
             icon = Icons.Default.Logout,
             appEvent = AppEvent.Logout,
         ),
-        createActionItem(
-            nameRes = R.string.menu_navigation_drawer_email_logs,
-            icon = Icons.Default.Email,
-            appEvent = AppEvent.EmailLogs,
-        )
     )
 }
 
