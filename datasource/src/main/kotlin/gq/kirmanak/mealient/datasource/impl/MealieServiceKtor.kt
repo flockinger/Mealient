@@ -100,7 +100,7 @@ internal class MealieServiceKtor @Inject constructor(
 
     override suspend fun createRecipeFromURL(request: ParseRecipeURLRequest): String {
         return httpClient.post {
-            endpoint("/api/recipes/create-url")
+            endpoint("/api/recipes/create/url")
             contentType(ContentType.Application.Json)
             setBody(request)
         }.body()
