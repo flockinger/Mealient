@@ -5,6 +5,7 @@ import gq.kirmanak.mealient.data.recipes.network.RecipeDataSource
 import gq.kirmanak.mealient.data.share.ParseRecipeDataSource
 import gq.kirmanak.mealient.datasource.MealieDataSource
 import gq.kirmanak.mealient.datasource.models.AddRecipeInfo
+import gq.kirmanak.mealient.datasource.models.GetCookbookResponse
 import gq.kirmanak.mealient.datasource.models.GetRecipeResponse
 import gq.kirmanak.mealient.datasource.models.GetRecipeSummaryResponse
 import gq.kirmanak.mealient.datasource.models.ParseRecipeURLRequest
@@ -37,6 +38,14 @@ class MealieDataSourceWrapper @Inject constructor(
 
     override suspend fun parseRecipeFromURL(parseRecipeURLInfo: ParseRecipeURLRequest): String {
         return dataSource.parseRecipeFromURL(parseRecipeURLInfo)
+    }
+
+    override suspend fun getCookbooks(): List<GetCookbookResponse> {
+        return dataSource.requestCookbooks().sortedWith(compareBy({ it.position }, { it.name }))
+    }
+
+    override suspend fun getRecipeSlugsInCookbook(cookbookId: String): List<String> {
+        return dataSource.requestRecipeSlugsInCookbook(cookbookId)
     }
 
     override suspend fun getFavoriteRecipes(): List<String> {

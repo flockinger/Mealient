@@ -2,6 +2,12 @@ package gq.kirmanak.mealient.ui.recipes.list
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -85,11 +91,20 @@ private fun RecipesList(
         baseScreenState = baseScreenState,
         drawerState = drawerState,
         topAppBar = {
-            RecipesTopAppBar(
-                searchQuery = state.searchQuery,
-                onValueChanged = { onEvent(RecipeListEvent.SearchQueryChanged(it)) },
-                drawerState = drawerState,
-            )
+            Column {
+                RecipesTopAppBar(
+                    searchQuery = state.searchQuery,
+                    onValueChanged = { onEvent(RecipeListEvent.SearchQueryChanged(it)) },
+                    drawerState = drawerState,
+                )
+                if (state.cookbooks.isNotEmpty()) {
+                    CookbookFilterRow(
+                        cookbooks = state.cookbooks,
+                        selectedCookbookId = state.selectedCookbookId,
+                        onSelect = { onEvent(RecipeListEvent.CookbookSelected(it)) },
+                    )
+                }
+            }
         },
         snackbarHostState = snackbarHostState,
     ) { modifier ->
@@ -158,6 +173,10 @@ private val RecipeListSnackbar.message: String
         is RecipeListSnackbar.DeleteFailed -> {
             stringResource(id = R.string.fragment_recipes_delete_recipe_failed)
         }
+
+        is RecipeListSnackbar.CookbookLoadFailed -> {
+            stringResource(id = R.string.cookbook_load_failed)
+        }
     }
 
 @Composable
@@ -223,6 +242,34 @@ internal fun RecipesTopAppBar(
             onValueChanged = onValueChanged,
             placeholder = R.string.search_recipes_hint,
         )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun CookbookFilterRow(
+    cookbooks: List<CookbookState>,
+    selectedCookbookId: String?,
+    onSelect: (String?) -> Unit,
+) {
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = Dimens.Medium),
+        horizontalArrangement = Arrangement.spacedBy(Dimens.Small),
+    ) {
+        item(key = "all") {
+            FilterChip(
+                selected = selectedCookbookId == null,
+                onClick = { onSelect(null) },
+                label = { Text(text = stringResource(id = R.string.cookbook_filter_all)) },
+            )
+        }
+        items(items = cookbooks, key = { it.id }) { cookbook ->
+            FilterChip(
+                selected = cookbook.id == selectedCookbookId,
+                onClick = { onSelect(cookbook.id) },
+                label = { Text(text = cookbook.name) },
+            )
+        }
     }
 }
 

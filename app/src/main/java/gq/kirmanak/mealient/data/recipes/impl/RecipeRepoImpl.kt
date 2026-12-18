@@ -9,6 +9,7 @@ import gq.kirmanak.mealient.database.recipe.RecipeStorage
 import gq.kirmanak.mealient.database.recipe.entity.RecipeIngredientToInstructionEntity
 import gq.kirmanak.mealient.database.recipe.entity.RecipeSummaryEntity
 import gq.kirmanak.mealient.database.recipe.entity.RecipeWithSummaryAndIngredientsAndInstructions
+import gq.kirmanak.mealient.datasource.models.GetCookbookResponse
 import gq.kirmanak.mealient.datasource.runCatchingExceptCancel
 import gq.kirmanak.mealient.logging.Logger
 import gq.kirmanak.mealient.model_mapper.ModelMapper
@@ -79,6 +80,20 @@ class RecipeRepoImpl @Inject constructor(
     override fun updateNameQuery(name: String?) {
         logger.v { "updateNameQuery() called with: name = $name" }
         pagingSourceFactory.setQuery(name)
+    }
+
+    override suspend fun getCookbooks(): Result<List<GetCookbookResponse>> = runCatchingExceptCancel {
+        dataSource.getCookbooks()
+    }.onFailure {
+        logger.e(it) { "Can't load cookbooks" }
+    }
+
+    override suspend fun selectCookbook(cookbookId: String?): Result<Unit> = runCatchingExceptCancel {
+        logger.v { "selectCookbook() called with: cookbookId = $cookbookId" }
+        val slugs = cookbookId?.let { dataSource.getRecipeSlugsInCookbook(it) }
+        pagingSourceFactory.setSlugFilter(slugs)
+    }.onFailure {
+        logger.e(it) { "Can't select cookbook" }
     }
 
     override suspend fun refreshRecipes() {

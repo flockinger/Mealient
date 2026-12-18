@@ -80,4 +80,10 @@
 	<string name="activity_main_logout_confirmation_message">Sind Sie sicher, dass Sie sich abmelden möchten?</string>
 	<string name="activity_main_logout_confirmation_positive">Abmelden</string>
 	<string name="activity_main_logout_confirmation_negative">Abbrechen</string>
+	<string name="cookbook_filter_all">Alle Rezepte</string>
+	<string name="cookbook_load_failed">Kochbuch konnte nicht geladen werden</string>
+	<string name="update_dialog_title">Neue Version verfügbar</string>
+	<string name="update_dialog_message">Mealient %1$s ist verfügbar (installiert: %2$s). Jetzt herunterladen und installieren?</string>
+	<string name="update_dialog_download">Herunterladen</string>
+	<string name="update_dialog_later">Später</string>
 </resources>

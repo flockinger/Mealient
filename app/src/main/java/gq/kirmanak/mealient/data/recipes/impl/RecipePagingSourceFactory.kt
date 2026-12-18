@@ -5,5 +5,8 @@ import gq.kirmanak.mealient.database.recipe.entity.RecipeSummaryEntity
 
 interface RecipePagingSourceFactory : () -> PagingSource<Int, RecipeSummaryEntity> {
     fun setQuery(newQuery: String?)
+
+    /** null = no cookbook filter, otherwise only these recipe slugs */
+    fun setSlugFilter(slugs: List<String>?)
     fun invalidate()
 }

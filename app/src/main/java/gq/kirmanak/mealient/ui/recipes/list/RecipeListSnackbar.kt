@@ -9,4 +9,6 @@ internal sealed interface RecipeListSnackbar {
     data object FavoriteUpdateFailed : RecipeListSnackbar
 
     data object DeleteFailed : RecipeListSnackbar
+
+    data object CookbookLoadFailed : RecipeListSnackbar
 }

@@ -7,6 +7,7 @@ import gq.kirmanak.mealient.datasource.models.CreateApiTokenResponse
 import gq.kirmanak.mealient.datasource.models.CreateRecipeRequest
 import gq.kirmanak.mealient.datasource.models.CreateShoppingListItemRequest
 import gq.kirmanak.mealient.datasource.models.CreateShoppingListRequest
+import gq.kirmanak.mealient.datasource.models.GetCookbooksResponse
 import gq.kirmanak.mealient.datasource.models.GetFoodsResponse
 import gq.kirmanak.mealient.datasource.models.GetRecipeResponse
 import gq.kirmanak.mealient.datasource.models.GetRecipesResponse
@@ -88,6 +89,23 @@ internal class MealieServiceKtor @Inject constructor(
             endpoint("/api/recipes") {
                 parameters.append("page", page.toString())
                 parameters.append("perPage", perPage.toString())
+            }
+        }.body()
+    }
+
+    override suspend fun getCookbooks(): GetCookbooksResponse {
+        return httpClient.get {
+            endpoint("/api/households/cookbooks") {
+                parameters.append("perPage", "-1")
+            }
+        }.body()
+    }
+
+    override suspend fun getRecipeSummaryInCookbook(cookbook: String): GetRecipesResponse {
+        return httpClient.get {
+            endpoint("/api/recipes") {
+                parameters.append("cookbook", cookbook)
+                parameters.append("perPage", "-1")
             }
         }.body()
     }

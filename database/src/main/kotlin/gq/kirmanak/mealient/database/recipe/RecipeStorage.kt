@@ -11,7 +11,10 @@ import gq.kirmanak.mealient.database.recipe.entity.RecipeWithSummaryAndIngredien
 interface RecipeStorage {
     suspend fun saveRecipes(recipes: List<RecipeSummaryEntity>)
 
-    fun queryRecipes(query: String?): PagingSource<Int, RecipeSummaryEntity>
+    /**
+     * @param slugs if not null, only recipes with these slugs are returned (cookbook filter)
+     */
+    fun queryRecipes(query: String?, slugs: List<String>? = null): PagingSource<Int, RecipeSummaryEntity>
 
     suspend fun refreshAll(recipes: List<RecipeSummaryEntity>)
 

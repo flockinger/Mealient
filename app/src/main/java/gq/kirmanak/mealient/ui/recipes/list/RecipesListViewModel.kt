@@ -59,8 +59,43 @@ internal class RecipesListViewModel @Inject constructor(
     init {
         authRepo.isAuthorizedFlow.valueUpdatesOnly().onEach { hasAuthorized ->
             logger.v { "Authorization state changed to $hasAuthorized" }
-            if (hasAuthorized) recipeRepo.refreshRecipes()
+            if (hasAuthorized) {
+                recipeRepo.refreshRecipes()
+                loadCookbooks()
+            }
         }.launchIn(viewModelScope)
+        viewModelScope.launch {
+            // The paging source factory is a singleton, start without a stale filter
+            recipeRepo.selectCookbook(null)
+            loadCookbooks()
+        }
+    }
+
+    private suspend fun loadCookbooks() {
+        val cookbooks = recipeRepo.getCookbooks().getOrNull() ?: return
+        _screenState.update { state ->
+            state.copy(
+                cookbooks = cookbooks.map { CookbookState(id = it.id, name = it.name) },
+                selectedCookbookId = state.selectedCookbookId
+                    ?.takeIf { selected -> cookbooks.any { it.id == selected } },
+            )
+        }
+    }
+
+    private fun onCookbookSelected(cookbookId: String?) {
+        logger.v { "onCookbookSelected() called with: cookbookId = $cookbookId" }
+        val previous = _screenState.value.selectedCookbookId
+        _screenState.update { it.copy(selectedCookbookId = cookbookId) }
+        viewModelScope.launch {
+            recipeRepo.selectCookbook(cookbookId).onFailure {
+                _screenState.update {
+                    it.copy(
+                        selectedCookbookId = previous,
+                        snackbarState = RecipeListSnackbar.CookbookLoadFailed,
+                    )
+                }
+            }
+        }
     }
 
     private fun onRecipeClicked(entity: RecipeSummaryEntity) {
@@ -127,6 +162,7 @@ internal class RecipesListViewModel @Inject constructor(
             is RecipeListEvent.SnackbarShown -> onSnackbarShown()
             is RecipeListEvent.RecipeOpened -> onRecipeOpen()
             is RecipeListEvent.SearchQueryChanged -> onSearchQueryChanged(event)
+            is RecipeListEvent.CookbookSelected -> onCookbookSelected(event.cookbookId)
         }
     }
 
@@ -142,6 +178,13 @@ internal data class RecipeListState(
     val snackbarState: RecipeListSnackbar? = null,
     val recipeIdToOpen: String? = null,
     val searchQuery: String = "",
+    val cookbooks: List<CookbookState> = emptyList(),
+    val selectedCookbookId: String? = null,
+)
+
+internal data class CookbookState(
+    val id: String,
+    val name: String,
 )
 
 internal sealed interface RecipeListEvent {
@@ -157,4 +200,7 @@ internal sealed interface RecipeListEvent {
     data object SnackbarShown : RecipeListEvent
 
     data class SearchQueryChanged(val query: String) : RecipeListEvent
+
+    /** null = all recipes */
+    data class CookbookSelected(val cookbookId: String?) : RecipeListEvent
 }

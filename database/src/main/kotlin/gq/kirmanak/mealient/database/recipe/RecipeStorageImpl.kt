@@ -23,10 +23,17 @@ internal class RecipeStorageImpl @Inject constructor(
         recipeDao.insertRecipeSummaries(recipes)
     }
 
-    override fun queryRecipes(query: String?): PagingSource<Int, RecipeSummaryEntity> {
-        logger.v { "queryRecipes() called with: query = $query" }
-        return if (query == null) recipeDao.queryRecipesByPages()
-        else recipeDao.queryRecipesByPages(query)
+    override fun queryRecipes(
+        query: String?,
+        slugs: List<String>?,
+    ): PagingSource<Int, RecipeSummaryEntity> {
+        logger.v { "queryRecipes() called with: query = $query, slugs = ${slugs?.size}" }
+        return when {
+            slugs == null && query == null -> recipeDao.queryRecipesByPages()
+            slugs == null -> recipeDao.queryRecipesByPages(query!!)
+            query == null -> recipeDao.queryRecipesByPagesInSlugs(slugs)
+            else -> recipeDao.queryRecipesByPagesInSlugs(query, slugs)
+        }
     }
 
     override suspend fun refreshAll(recipes: List<RecipeSummaryEntity>) {

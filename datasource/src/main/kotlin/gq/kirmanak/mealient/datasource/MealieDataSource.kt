@@ -5,6 +5,7 @@ import gq.kirmanak.mealient.datasource.models.CreateApiTokenResponse
 import gq.kirmanak.mealient.datasource.models.CreateRecipeRequest
 import gq.kirmanak.mealient.datasource.models.CreateShoppingListItemRequest
 import gq.kirmanak.mealient.datasource.models.CreateShoppingListRequest
+import gq.kirmanak.mealient.datasource.models.GetCookbookResponse
 import gq.kirmanak.mealient.datasource.models.GetFoodsResponse
 import gq.kirmanak.mealient.datasource.models.GetRecipeResponse
 import gq.kirmanak.mealient.datasource.models.GetRecipeSummaryResponse
@@ -37,6 +38,11 @@ interface MealieDataSource {
     ): String
 
     suspend fun getVersionInfo(baseURL: String): VersionResponse
+
+    suspend fun requestCookbooks(): List<GetCookbookResponse>
+
+    /** Slugs of all recipes that the cookbook's filter selects. */
+    suspend fun requestRecipeSlugsInCookbook(cookbookId: String): List<String>
 
     suspend fun requestRecipes(
         page: Int,

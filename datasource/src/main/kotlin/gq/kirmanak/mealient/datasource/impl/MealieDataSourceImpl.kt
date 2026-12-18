@@ -4,6 +4,7 @@ import gq.kirmanak.mealient.datasource.MealieDataSource
 import gq.kirmanak.mealient.datasource.MealieService
 import gq.kirmanak.mealient.datasource.NetworkError
 import gq.kirmanak.mealient.datasource.NetworkRequestWrapper
+import gq.kirmanak.mealient.datasource.models.GetCookbookResponse
 import gq.kirmanak.mealient.datasource.models.CreateApiTokenRequest
 import gq.kirmanak.mealient.datasource.models.CreateApiTokenResponse
 import gq.kirmanak.mealient.datasource.models.CreateRecipeRequest
@@ -87,6 +88,19 @@ internal class MealieDataSourceImpl @Inject constructor(
         logMethod = { "requestRecipes" },
         logParameters = { "page = $page, perPage = $perPage" }
     ).items
+
+    override suspend fun requestCookbooks(): List<GetCookbookResponse> =
+        networkRequestWrapper.makeCallAndHandleUnauthorized(
+            block = { service.getCookbooks() },
+            logMethod = { "requestCookbooks" },
+        ).items
+
+    override suspend fun requestRecipeSlugsInCookbook(cookbookId: String): List<String> =
+        networkRequestWrapper.makeCallAndHandleUnauthorized(
+            block = { service.getRecipeSummaryInCookbook(cookbookId) },
+            logMethod = { "requestRecipeSlugsInCookbook" },
+            logParameters = { "cookbookId = $cookbookId" },
+        ).items.map { it.slug }
 
     override suspend fun requestRecipeInfo(
         slug: String,

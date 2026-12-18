@@ -81,4 +81,10 @@
 	<string name="activity_main_logout_confirmation_message">Are you sure you want to log yourself out?</string>
 	<string name="activity_main_logout_confirmation_positive">Log out</string>
 	<string name="activity_main_logout_confirmation_negative">Cancel</string>
+	<string name="cookbook_filter_all">All recipes</string>
+	<string name="cookbook_load_failed">Could not load the cookbook</string>
+	<string name="update_dialog_title">New version available</string>
+	<string name="update_dialog_message">Mealient %1$s is available (installed: %2$s). Download and install it now?</string>
+	<string name="update_dialog_download">Download</string>
+	<string name="update_dialog_later">Later</string>
 </resources>

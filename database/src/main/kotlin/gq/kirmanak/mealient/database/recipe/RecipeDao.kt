@@ -12,6 +12,12 @@ internal interface RecipeDao {
     @Query("SELECT * FROM recipe_summaries WHERE recipe_summaries_name LIKE '%' || :query || '%' ORDER BY recipe_summaries_date_added DESC")
     fun queryRecipesByPages(query: String): PagingSource<Int, RecipeSummaryEntity>
 
+    @Query("SELECT * FROM recipe_summaries WHERE recipe_summaries_slug IN (:slugs) ORDER BY recipe_summaries_date_added DESC")
+    fun queryRecipesByPagesInSlugs(slugs: List<String>): PagingSource<Int, RecipeSummaryEntity>
+
+    @Query("SELECT * FROM recipe_summaries WHERE recipe_summaries_slug IN (:slugs) AND recipe_summaries_name LIKE '%' || :query || '%' ORDER BY recipe_summaries_date_added DESC")
+    fun queryRecipesByPagesInSlugs(query: String, slugs: List<String>): PagingSource<Int, RecipeSummaryEntity>
+
     @Transaction
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertRecipeSummaries(recipeSummaryEntity: Iterable<RecipeSummaryEntity>)

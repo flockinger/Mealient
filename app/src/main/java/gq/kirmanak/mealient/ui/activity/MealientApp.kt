@@ -9,6 +9,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
+import gq.kirmanak.mealient.R
+import gq.kirmanak.mealient.data.update.UpdateInfo
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavHostController
 import com.ramcosta.composedestinations.DestinationsNavHost
@@ -67,6 +70,13 @@ private fun MealientApp(
         )
     }
 
+    if (state.updateInfo != null) {
+        UpdateDialog(
+            updateInfo = state.updateInfo,
+            onClose = { onEvent(AppEvent.UpdateDialogClosed) },
+        )
+    }
+
     AppContent(
         engine = engine,
         controller = controller,
@@ -87,6 +97,44 @@ private fun IntentLaunchEffect(
             onEvent(AppEvent.LaunchedIntent)
         }
     }
+}
+
+@Composable
+private fun UpdateDialog(
+    updateInfo: UpdateInfo,
+    onClose: () -> Unit,
+) {
+    val uriHandler = LocalUriHandler.current
+    AlertDialog(
+        onDismissRequest = onClose,
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    runCatching { uriHandler.openUri(updateInfo.downloadUrl) }
+                    onClose()
+                },
+            ) {
+                Text(text = stringResource(id = R.string.update_dialog_download))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onClose) {
+                Text(text = stringResource(id = R.string.update_dialog_later))
+            }
+        },
+        title = {
+            Text(text = stringResource(id = R.string.update_dialog_title))
+        },
+        text = {
+            Text(
+                text = stringResource(
+                    id = R.string.update_dialog_message,
+                    updateInfo.version,
+                    updateInfo.installedVersion,
+                ),
+            )
+        },
+    )
 }
 
 @Composable

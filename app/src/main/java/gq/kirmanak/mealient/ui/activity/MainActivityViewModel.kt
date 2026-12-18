@@ -10,6 +10,8 @@ import gq.kirmanak.mealient.R
 import gq.kirmanak.mealient.data.auth.AuthRepo
 import gq.kirmanak.mealient.data.baseurl.ServerInfoRepo
 import gq.kirmanak.mealient.data.disclaimer.DisclaimerStorage
+import gq.kirmanak.mealient.data.update.UpdateChecker
+import gq.kirmanak.mealient.data.update.UpdateInfo
 import gq.kirmanak.mealient.logging.Logger
 import gq.kirmanak.mealient.ui.destinations.AuthenticationScreenDestination
 import gq.kirmanak.mealient.ui.destinations.BaseURLScreenDestination
@@ -31,6 +33,7 @@ internal class MainActivityViewModel @Inject constructor(
     private val logger: Logger,
     private val disclaimerStorage: DisclaimerStorage,
     private val serverInfoRepo: ServerInfoRepo,
+    private val updateChecker: UpdateChecker,
 ) : ViewModel() {
 
     private val _appState = MutableStateFlow(MealientAppState())
@@ -38,6 +41,15 @@ internal class MainActivityViewModel @Inject constructor(
 
     init {
         checkForcedDestination()
+        checkForUpdate()
+    }
+
+    private fun checkForUpdate() {
+        viewModelScope.launch {
+            val update = updateChecker.checkForUpdate()
+            logger.d { "checkForUpdate: $update" }
+            if (update != null) _appState.update { it.copy(updateInfo = update) }
+        }
     }
 
     private fun checkForcedDestination() {
@@ -87,6 +99,10 @@ internal class MainActivityViewModel @Inject constructor(
             is AppEvent.LaunchedIntent -> {
                 _appState.update { it.copy(intentToLaunch = null) }
             }
+
+            is AppEvent.UpdateDialogClosed -> {
+                _appState.update { it.copy(updateInfo = null) }
+            }
         }
     }
 
@@ -105,6 +121,7 @@ internal data class MealientAppState(
     val searchQuery: String = "",
     val dialogState: DialogState? = null,
     val intentToLaunch: Intent? = null,
+    val updateInfo: UpdateInfo? = null,
 )
 
 internal data class DialogState(
@@ -146,4 +163,6 @@ internal sealed interface AppEvent {
     data object LogoutConfirm : AppEvent
 
     data object LaunchedIntent : AppEvent
+
+    data object UpdateDialogClosed : AppEvent
 }

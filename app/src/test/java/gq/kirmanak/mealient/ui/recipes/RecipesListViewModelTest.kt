@@ -36,6 +36,16 @@ internal class RecipesListViewModelTest : BaseUnitTest() {
     override fun setUp() {
         super.setUp()
         every { authRepo.isAuthorizedFlow } returns flowOf(true)
+        coEvery { recipeRepo.selectCookbook(any()) } returns Result.success(Unit)
+        coEvery { recipeRepo.getCookbooks() } returns Result.success(emptyList())
+    }
+
+    @Test
+    fun `when cookbook is selected expect call to repo and state update`() {
+        val subject = createSubject()
+        subject.onEvent(RecipeListEvent.CookbookSelected("book"))
+        coVerify { recipeRepo.selectCookbook("book") }
+        assertThat(subject.screenState.value.selectedCookbookId).isEqualTo("book")
     }
 
     @Test

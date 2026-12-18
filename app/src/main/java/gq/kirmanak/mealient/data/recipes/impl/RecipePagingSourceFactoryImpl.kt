@@ -15,10 +15,13 @@ class RecipePagingSourceFactoryImpl @Inject constructor(
 
     private val query = AtomicReference<String>(null)
 
+    private val slugFilter = AtomicReference<List<String>>(null)
+
     private val delegate = InvalidatingPagingSourceFactory {
         val currentQuery = query.get()
-        logger.d { "Creating paging source, query is $currentQuery" }
-        recipeStorage.queryRecipes(currentQuery)
+        val currentSlugs = slugFilter.get()
+        logger.d { "Creating paging source, query is $currentQuery, slug filter ${currentSlugs?.size}" }
+        recipeStorage.queryRecipes(currentQuery, currentSlugs)
     }
 
     override fun invoke() = delegate.invoke()
@@ -26,6 +29,12 @@ class RecipePagingSourceFactoryImpl @Inject constructor(
     override fun setQuery(newQuery: String?) {
         logger.v { "setQuery() called with: newQuery = $newQuery" }
         query.set(newQuery)
+        invalidate()
+    }
+
+    override fun setSlugFilter(slugs: List<String>?) {
+        logger.v { "setSlugFilter() called with: slugs = ${slugs?.size}" }
+        slugFilter.set(slugs)
         invalidate()
     }
 
