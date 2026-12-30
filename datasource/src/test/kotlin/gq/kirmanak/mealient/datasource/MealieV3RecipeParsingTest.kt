@@ -29,7 +29,7 @@ class MealieV3RecipeParsingTest {
              "title": null, "referenceId": "r2"}
           ],
           "recipeInstructions": [
-            {"id": null, "title": "", "summary": "", "text": "Kochen",
+            {"id": null, "title": "", "summary": "Nudeln", "text": "Kochen",
              "ingredientReferences": [{"referenceId": "r1"}], "noteReferences": [], "durationSeconds": null}
           ]
         }
@@ -44,6 +44,7 @@ class MealieV3RecipeParsingTest {
         assertThat(recipe.ingredients[0].disableAmount).isFalse()
         assertThat(recipe.settings?.disableAmount).isFalse()
         assertThat(recipe.instructions.single().id).isEmpty()
+        assertThat(recipe.instructions.single().summary).isEqualTo("Nudeln")
         assertThat(recipe.instructions.single().text).isEqualTo("Kochen")
     }
 }

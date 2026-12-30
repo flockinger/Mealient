@@ -52,7 +52,9 @@ class ModelMapperImpl @Inject constructor() : ModelMapper {
     ) = RecipeInstructionEntity(
         id = instructionResponse.id.ifBlank { UUID.randomUUID().toString() },
         recipeId = recipeId,
-        text = instructionResponse.text,
+        text = listOf(instructionResponse.summary, instructionResponse.text)
+            .filter { it.isNotBlank() }
+            .joinToString("\n") { it.trim() },
         title = instructionResponse.title,
     )
 

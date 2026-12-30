@@ -37,6 +37,8 @@ data class GetRecipeIngredientResponse(
 data class GetRecipeInstructionResponse(
     @SerialName("id") val id: String = "", // nullable since Mealie v3
     @SerialName("title") val title: String = "",
+    // Step heading which replaces "Step N" in the Mealie web UI, may hold the only text of the step
+    @SerialName("summary") val summary: String = "",
     @SerialName("text") val text: String,
     @SerialName("ingredientReferences") val ingredientReferences: List<GetRecipeInstructionIngredientReference> = emptyList(),
 )

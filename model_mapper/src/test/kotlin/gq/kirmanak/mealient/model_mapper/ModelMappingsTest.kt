@@ -55,6 +55,20 @@ class ModelMappingsTest : BaseUnitTest() {
     }
 
     @Test
+    fun `when instruction has only summary expect summary as text`() {
+        val response = MIX_RECIPE_INSTRUCTION_RESPONSE.copy(summary = " Bake it ", text = "")
+        val actual = subject.toRecipeInstructionEntity(response, "1")
+        assertThat(actual.text).isEqualTo("Bake it")
+    }
+
+    @Test
+    fun `when instruction has summary and text expect both`() {
+        val response = MIX_RECIPE_INSTRUCTION_RESPONSE.copy(summary = "Baking", text = "Bake it")
+        val actual = subject.toRecipeInstructionEntity(response, "1")
+        assertThat(actual.text).isEqualTo("Baking\nBake it")
+    }
+
+    @Test
     fun `when add recipe info to create request expect correct request`() {
         val actual = subject.toCreateRequest(PORRIDGE_ADD_RECIPE_INFO)
         assertThat(actual).isEqualTo(PORRIDGE_CREATE_RECIPE_REQUEST)
