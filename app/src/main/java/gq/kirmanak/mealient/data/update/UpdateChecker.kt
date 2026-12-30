@@ -1,6 +1,7 @@
 package gq.kirmanak.mealient.data.update
 
-import gq.kirmanak.mealient.BuildConfig
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
 import gq.kirmanak.mealient.logging.Logger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -14,8 +15,14 @@ import javax.inject.Inject
  * newer than the installed version.
  */
 class UpdateChecker @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val logger: Logger,
 ) {
+
+    // Not BuildConfig.VERSION_NAME: that constant is inlined and an incremental
+    // build may keep the value of the previous version.
+    private val installedVersion: String
+        get() = context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
 
     suspend fun checkForUpdate(): UpdateInfo? = withContext(Dispatchers.IO) {
         runCatching {
@@ -29,8 +36,8 @@ class UpdateChecker @Inject constructor(
                     return@runCatching null
                 }
                 val body = connection.inputStream.bufferedReader().use { it.readText() }
-                logger.d { "checkForUpdate: installed ${BuildConfig.VERSION_NAME}, got ${body.length} chars" }
-                parseRelease(body, BuildConfig.VERSION_NAME)
+                logger.d { "checkForUpdate: installed $installedVersion, got ${body.length} chars" }
+                parseRelease(body, installedVersion)
             } finally {
                 connection.disconnect()
             }
